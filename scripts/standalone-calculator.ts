@@ -62,6 +62,12 @@ export function singleFile(): Plugin {
         if (file === "index.txt" || file.startsWith("pdfjs-dist")) continue;
         notices += `\n===== ${file} =====\n${await readFile(join(folder, file), "utf8")}`;
       }
+      // The notices also travel inside the page, so the one file is complete on its own.
+      html.source = String(html.source).replace(
+        "</body>",
+        () =>
+          `<script type="text/plain" id="third-party-notices">${notices.replaceAll("</script", "<\\/script")}</script>\n  </body>`,
+      );
       this.emitFile({
         type: "asset",
         fileName: "THIRD-PARTY-NOTICES.txt",
