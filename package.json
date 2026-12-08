@@ -11,6 +11,7 @@
     "test:e2e": "playwright test",
     "prebuild": "node scripts/update-notices.ts",
     "licenses": "node scripts/update-notices.ts",
+    "build:standalone": "tsc -b && vite build --config vite.standalone.config.ts",
     "build:editor": "node scripts/build-desquill.ts"
   },
   "dependencies": {

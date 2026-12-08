@@ -12,7 +12,7 @@ It ships with a small set of **original example questions** for each test (writt
 - **Review.** See accuracy by part, domain and skill, the mistakes you have not yet corrected, unanswered questions and bookmarks, and retry any of them as a new set. Percentages are plain percent-correct; the portal does not invent a score it cannot back up.
 - **Browse.** Search the whole bank, read any question, and bookmark it without recording an answer.
 - **Tests.** Where a test has a fixed or timed format, the portal can run it that way: modules, a timed run in the order of the real test, or fixed-composition practice tests, answered without feedback until the end. These open once you have added question PDFs of your own, because a test is built only from questions you brought.
-- **Calculator.** A graphing calculator is bundled and works offline, and some tests also offer simple keypad calculators on the questions that allow one. None of them makes a network request.
+- **Calculator.** A graphing calculator is bundled and works offline, and some tests also offer simple keypad calculators on the questions that allow one. None of them makes a network request. `npm run build:standalone` packs the graphing calculator into one HTML file you can share ([details](docs/standalone-calculator.md)).
 - **Settings.** Light, dark or automatic appearance, a timer default, whether correct answers show their explanation, spoiler protection, and the switch for the example questions. You can also reset study progress (with one-step undo), remove your questions, or erase everything this site keeps on the device.
 
 Keyboard control is built in (**Help** in the header lists the shortcuts), and the interface is designed to stay out of the way of the question.
