@@ -1,0 +1,26 @@
+/* The calculator window, filling the page instead of floating over a question. */
+.standalone-calculator {
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.standalone-calculator .calc-drag-handle {
+  cursor: default;
+}
+.standalone-theme {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.standalone-theme select {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+}
