@@ -194,6 +194,15 @@ test("the exam date is set, counted, kept per test and removed by the person", a
 test("the Appearance drawer recolours only the current test and is remembered", async ({
   page,
 }) => {
+  // Firefox rounds a computed size to 1/64 of a pixel, so 17.6 reads 17.5938.
+  const expectLargeText = () =>
+    expect
+      .poll(() =>
+        page.evaluate(() =>
+          parseFloat(getComputedStyle(document.documentElement).fontSize),
+        ),
+      )
+      .toBeCloseTo(17.6, 1);
   await openHome(page);
   const token = (name: string) =>
     page.evaluate(
@@ -231,7 +240,7 @@ test("the Appearance drawer recolours only the current test and is remembered", 
   await drawer.getByRole("button", { name: "Sans" }).click();
   await drawer.getByRole("button", { name: "Night" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("html")).toHaveCSS("font-size", "17.6px");
+  await expectLargeText();
   await expect(page.locator("h1")).toHaveCSS("font-family", /Instrument Sans/);
   const chosen = await token("--accent");
   await page.keyboard.press("Escape");
@@ -244,7 +253,7 @@ test("the Appearance drawer recolours only the current test and is remembered", 
   await page.getByRole("button", { name: "Switch to TSI" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-assessment", "TSI");
   await expect.poll(() => token("--accent")).not.toBe(chosen);
-  await expect(page.locator("html")).toHaveCSS("font-size", "17.6px");
+  await expectLargeText();
   await page.getByRole("button", { name: "Switch to SAT" }).click();
   await expect.poll(() => token("--accent")).toBe(chosen);
 
