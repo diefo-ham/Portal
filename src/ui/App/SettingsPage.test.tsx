@@ -22,6 +22,8 @@ const setup = () => {
       onShowCorrectExplanations: vi.fn(),
       deleteRemovesAnswers: false,
       onDeleteRemovesAnswers: vi.fn(),
+      dueAgain: true,
+      onDueAgain: vi.fn(),
       offerProtection: true,
       protectedTests: true,
       onProtectedTests: vi.fn(),

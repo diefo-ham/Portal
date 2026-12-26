@@ -47,6 +47,25 @@ export const ShortcutHelp = () => {
   );
 };
 
+const SheetHelp = () => (
+  <p>
+    On Practice, every bubble is one question. Filled in: you got it right.
+    Struck through: you missed it. Empty: not answered yet. The pencil fades as
+    an answer gets older. Tap a topic to practice only that, or open the filters
+    under the sheet to choose by skill, difficulty or status.
+  </p>
+);
+
+const DueHelp = () => (
+  <p>
+    Something you got right once is easy to forget if you never see it again. So
+    a question you got right returns in Review after 1 day, then 3 days, then
+    longer each time. If you miss it, it starts over and waits in Mistakes. You
+    get 20 at a time at most, and you can turn this off in Settings, under Study
+    preferences.
+  </p>
+);
+
 export const Help = () => {
   const assessment = useAssessment();
   return assessment === "PAA" ? (
@@ -113,6 +132,14 @@ function TsiHelp() {
               </div>
             </dl>
           </section>
+          <details>
+            <summary>The answer sheet</summary>
+            <SheetHelp />
+          </details>
+          <details>
+            <summary>Due again</summary>
+            <DueHelp />
+          </details>
           <details>
             <summary>Official and original questions</summary>
             <p>
@@ -238,6 +265,26 @@ function PaaHelp() {
             </dl>
           </section>
           <details>
+            <summary>La hoja de respuestas</summary>
+            <p>
+              En Práctica cada círculo es una pregunta. Lleno: la acertaste.
+              Tachado: la fallaste. Vacío: no la has contestado. El lápiz se va
+              borrando a medida que tu respuesta envejece. Toca un tema para
+              practicar solo ese, o abre los filtros debajo de la hoja para
+              elegir por destreza, dificultad o estado.
+            </p>
+          </details>
+          <details>
+            <summary>Toca repasar</summary>
+            <p>
+              Lo que se acierta una vez se olvida si no se ve otra vez. Por eso
+              una pregunta que acertaste vuelve en Repaso al cabo de 1 día,
+              luego de 3 días y después cada vez más tarde. Si la fallas,
+              empieza de nuevo y espera en Errores. Son como mucho 20 a la vez,
+              y puedes desactivarlo en Ajustes → Preferencias de estudio.
+            </p>
+          </details>
+          <details>
             <summary>Modo de prueba</summary>
             <p>
               Sigue la prueba real tan de cerca como se sabe: las partes van en
@@ -338,7 +385,7 @@ function SatHelp() {
           dialog.current?.showModal();
         }}
       >
-        Help
+        <span className="nav-label">Help</span>
       </button>
       <dialog
         ref={dialog}
@@ -391,6 +438,14 @@ function SatHelp() {
               place, drafts, timing, question order, and calculator workspace so
               an unfinished session can resume later.
             </p>
+          </details>
+          <details open={openSection === "sheet"}>
+            <summary {...detail("sheet")}>The answer sheet</summary>
+            <SheetHelp />
+          </details>
+          <details open={openSection === "due"}>
+            <summary {...detail("due")}>Due again</summary>
+            <DueHelp />
           </details>
           <details open={openSection === "review"}>
             <summary {...detail("review")}>Review</summary>
@@ -525,8 +580,7 @@ function SatHelp() {
               Reset study progress clears attempts, sessions, and Practice Test
               exposure so test questions become eligible again. It preserves the
               library, settings, and bookmarks unless you explicitly clear
-              bookmarks, and keeps one local recovery snapshot of the previous
-              study state.
+              bookmarks. It cannot be undone.
             </p>
             <p>
               Free up space in Settings removes your questions (answers and

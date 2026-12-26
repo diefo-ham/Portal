@@ -150,7 +150,7 @@ test("confirmed progress reset preserves the bank and preferences across reload;
   await expect.poll(async () => (await state(page)).annotations).toEqual({});
   await page.getByRole("button", { name: "Practice", exact: true }).click();
   // Return to protected questions before practicing, without changing the saved preference.
-  await page.getByText("Refine selection", { exact: true }).click();
+  await page.getByText("Choose your own set", { exact: true }).click();
   await page
     .getByLabel("Protect practice-test questions", { exact: true })
     .check();

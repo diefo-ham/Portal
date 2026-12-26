@@ -34,8 +34,6 @@ export const es: Record<string, string> = {
   // Home
   "YOUR PRACTICE": "TU PRÁCTICA",
   "What would you like to work on?": "¿En qué quieres trabajar?",
-  "Choose a focus, settle in, and take it one question at a time.":
-    "Elige un tema, ponte cómodo y ve una pregunta a la vez.",
   "Add your questions to begin.": "Agrega tus preguntas para empezar.",
   "This portal comes with no questions. Add your own question PDFs and they are prepared on this device; nothing is uploaded.":
     "Este portal no trae preguntas. Agrega tus propios PDF de preguntas y se preparan en este dispositivo; no se envía nada.",
@@ -76,7 +74,6 @@ export const es: Record<string, string> = {
   "Practice selection": "Selección de práctica",
   "Choose your focus": "Elige tu enfoque",
   "Reset filters": "Restablecer filtros",
-  "Refine selection": "Afinar la selección",
   " · customized": " · personalizada",
   "Search carried over from Browse: {search}":
     "Búsqueda traída de Explorar: {search}",
@@ -402,8 +399,6 @@ export const es: Record<string, string> = {
   Appearance: "Apariencia",
   Theme: "Tema",
   "Auto · follow system": "Automático · según el sistema",
-  "Light · paper & matcha": "Claro · papel y matcha",
-  "Dark · earth & parchment": "Oscuro · tierra y pergamino",
   "Keep original PDF colors": "Conservar los colores originales del PDF",
   "PDF text and diagrams normally adapt to the reading theme. Use original colors when a figure’s colors matter; source files are unchanged.":
     "El texto y los diagramas del PDF normalmente se adaptan al tema de lectura. Usa los colores originales cuando los colores de una figura importen; los archivos de origen no cambian.",
@@ -519,4 +514,101 @@ export const es: Record<string, string> = {
   "{n} are unknown.": "{n} son desconocidas.",
   "Left out: {id} ({file}, pages {pages}): {reason}":
     "Se dejó fuera: {id} ({file}, páginas {pages}): {reason}",
+  Sage: "Salvia",
+  Harbor: "Puerto",
+  Clay: "Barro",
+  Plum: "Ciruela",
+  Rose: "Rosa",
+  Ink: "Tinta",
+  "Close appearance": "Cerrar apariencia",
+  Presets: "Combinaciones",
+  Color: "Color",
+  "Accent hue": "Tono del color",
+  "Drag around the ring, or use the arrow keys.":
+    "Arrastra por el anillo o usa las flechas.",
+  "Exact color": "Color exacto",
+  "Color is for {name} only; each test keeps its own. A color too pale to read is deepened.":
+    "El color es solo para la {name}; cada prueba conserva el suyo. Un color demasiado claro para leer se oscurece.",
+  "Background tint": "Tinte del fondo",
+  Paper: "Papel",
+  Wash: "Aguada",
+  Mode: "Modo",
+  Auto: "Auto",
+  Day: "Día",
+  Night: "Noche",
+  "Text size": "Tamaño del texto",
+  Small: "Pequeño",
+  Regular: "Normal",
+  Large: "Grande",
+  Corners: "Esquinas",
+  Crisp: "Rectas",
+  Soft: "Suaves",
+  Round: "Redondas",
+  Headings: "Títulos",
+  Serif: "Con serifa",
+  Sans: "Sin serifa",
+  "Reset to default": "Volver al original",
+  Light: "Claro",
+  Dark: "Oscuro",
+  "Color, text size and more": "Color, tamaño del texto y más",
+  "Slide sideways to read.": "Desliza hacia los lados para leer.",
+  "Showing the whole page.": "Se ve la página completa.",
+  "Fit to screen": "Ajustar a la pantalla",
+  "Larger text": "Texto más grande",
+  "Set your {name} date": "Pon la fecha de tu {name}",
+  "{name} date has passed": "La fecha de la {name} ya pasó",
+  "{name} is today": "La {name} es hoy",
+  "day to the {name}": "día para la {name}",
+  "days to the {name}": "días para la {name}",
+  "Exam date": "Fecha del examen",
+  "One set of {n} a day covers all {left} questions you have not answered.":
+    "Con un grupo de {n} al día cubres las {left} preguntas que no has contestado.",
+  "One set of {n} a day is {total} more questions.":
+    "Un grupo de {n} al día son {total} preguntas más.",
+  "Save date": "Guardar fecha",
+  "Remove date": "Quitar fecha",
+  "Every bubble is one question. Tap a topic to practice only that, or start with all of them.":
+    "Cada círculo es una pregunta. Toca un tema para practicar solo ese, o empieza con todos.",
+  "Choose your own set": "Elige tu propio grupo",
+  "{n} question you got right a while ago is due again.":
+    "{n} pregunta que acertaste hace tiempo vuelve a tocar.",
+  "{n} questions you got right a while ago are due again.":
+    "{n} preguntas que acertaste hace tiempo vuelven a tocar.",
+  "Practice what is due": "Practicar las que tocan",
+  "Due again": "Toca repasar",
+  "{n} question you got right is ready for another look.":
+    "{n} pregunta que acertaste está lista para otro repaso.",
+  "{n} questions you got right are ready for another look.":
+    "{n} preguntas que acertaste están listas para otro repaso.",
+  "Nothing is due today.": "Hoy no toca repasar nada.",
+  "Right answers return after 1 day, then 3 days, then longer each time, so you see them again before you forget them. A miss waits in Mistakes instead. Settings can turn this off.":
+    "Las respuestas correctas vuelven al cabo de 1 día, luego de 3 días y después cada vez más tarde, para que las veas otra vez antes de olvidarlas. Un error espera en Errores. Puedes desactivarlo en Ajustes.",
+  "Practice {n} due": "Practicar {n}",
+  "Shakiest here": "Lo más flojo aquí",
+  "{n} missed": "{n} falladas",
+  "Practice these": "Practicar estas",
+  Resume: "Reanudar",
+  "{answered} of {total} answered": "{answered} de {total} contestadas",
+  "{n} day left": "queda {n} día",
+  "{n} days left": "quedan {n} días",
+  "{n} due again": "{n} por repasar",
+  "Bring questions back with Due again":
+    "Traer preguntas de vuelta con «Toca repasar»",
+  "Questions you got right return in Review after 1 day, then 3 days, then longer each time, so you see them again before you forget them. A miss starts over. Turning this off only hides the list; no answers change.":
+    "Las preguntas que acertaste vuelven en Repaso al cabo de 1 día, luego de 3 días y después cada vez más tarde, para que las veas otra vez antes de olvidarlas. Un error empieza de nuevo. Desactivarlo solo oculta la lista; ninguna respuesta cambia.",
+  "Other questions": "Otras preguntas",
+  "{domain}: {answered} of {total} answered, {due} due again":
+    "{domain}: {answered} de {total} contestadas, {due} por repasar",
+  "{domain}: {answered} of {total} answered":
+    "{domain}: {answered} de {total} contestadas",
+  "last here": "último aquí",
+  "{n} due": "{n} por repasar",
+  Right: "Correcta",
+  "Right a while ago, fading": "Correcta hace tiempo, se borra",
+  Missed: "Fallada",
+  "Not answered yet": "Sin contestar",
+  "{n} protected practice-test questions are not drawn here.":
+    "Aquí no se dibujan {n} preguntas protegidas de pruebas de práctica.",
+  "{answered} of {total} questions answered":
+    "{answered} de {total} preguntas contestadas",
 };

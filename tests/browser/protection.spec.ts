@@ -161,7 +161,7 @@ test("an intentional filter override still warns before Practice or Browse expos
     Math.random = () => 0.999999;
   });
   await seed(page);
-  await page.getByText("Refine selection", { exact: true }).click();
+  await page.getByText("Choose your own set", { exact: true }).click();
   await page
     .getByLabel("Protect practice-test questions", { exact: true })
     .uncheck();

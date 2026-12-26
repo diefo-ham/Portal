@@ -72,6 +72,7 @@ for (const theme of ["light", "dark"] as const) {
     });
     await page.goto("/");
     await loadSample(page);
+    await page.getByText("Choose your own set", { exact: true }).click();
     for (const width of [1024, 1280, 1366, 1920, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 768 });
       expect(await overflow(page), `Home at ${width}`).toBe(false);

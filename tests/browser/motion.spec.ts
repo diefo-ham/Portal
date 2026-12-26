@@ -23,7 +23,7 @@ test("pages fade in, dialogs rise, and disclosures unfold", async ({
   await page.goto("/");
   await loadSample(page);
   expect(await animationOf(page, "main.page")).toBe("page-in");
-  await page.getByText("Refine selection").click();
+  await page.getByText("Choose your own set").click();
   expect(await animationOf(page, "details[open] > :not(summary)")).toBe(
     "unfold",
   );
@@ -39,7 +39,7 @@ test("asking for less motion turns all of it off, and a theme change is immediat
   await page.goto("/");
   await loadSample(page);
   expect(await animationOf(page, "main.page")).toBe("none");
-  await page.getByText("Refine selection").click();
+  await page.getByText("Choose your own set").click();
   expect(await animationOf(page, "details[open] > :not(summary)")).toBe("none");
   await openSettingsAndDialog(page);
   expect(await animationOf(page, "dialog[open]")).toBe("none");

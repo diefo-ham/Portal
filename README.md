@@ -8,12 +8,14 @@ It ships with a small set of **original example questions** for each test (writt
 
 ## What you can do
 
-- **Practice.** Pick a focus (section, domain, skill, difficulty, answer status, bookmarks), choose a session size and work one question at a time. Check an answer to see whether it was right, with the explanation. Sessions keep their order, position, drafts and timing, so you can leave and resume, and several can be open at once.
-- **Review.** See accuracy by part, domain and skill, the mistakes you have not yet corrected, unanswered questions and bookmarks, and retry any of them as a new set. Percentages are plain percent-correct; the portal does not invent a score it cannot back up.
+- **Practice.** The start page is your answer sheet: one bubble per question, filled in pencil when you got it right, struck through when you missed it, and fading as the answer gets old. Tap a topic to practice it, or open **Choose your own set** for skill, difficulty, answer status and bookmarks. Choose a session size and work one question at a time. Check an answer to see whether it was right, with the explanation. Sessions keep their order, position, drafts and timing, so you can leave and resume, and several can be open at once.
+- **Review.** Practice what is **due again** (questions you got right return after 1 day, then 3 days, then longer; you can turn this off), see accuracy by part, domain and skill, the mistakes you have not yet corrected, unanswered questions and bookmarks, and retry any of them as a new set. Percentages are plain percent-correct; the portal does not invent a score it cannot back up.
 - **Browse.** Search the whole bank, read any question, and bookmark it without recording an answer.
 - **Tests.** Where a test has a fixed or timed format, the portal can run it that way: modules, a timed run in the order of the real test, or fixed-composition practice tests, answered without feedback until the end. These open once you have added question PDFs of your own, because a test is built only from questions you brought.
 - **Calculator.** A graphing calculator is bundled and works offline, and some tests also offer simple keypad calculators on the questions that allow one. None of them makes a network request.
-- **Settings.** Light, dark or automatic appearance, a timer default, whether correct answers show their explanation, spoiler protection, and the switch for the example questions. You can also reset study progress (with one-step undo), remove your questions, or erase everything this site keeps on the device.
+- **Appearance.** A drawer with an accent color for each test, background tint, day or night mode, text size, corners and headings.
+- **Exam date.** Set the date of your test and the start page counts the days.
+- **Settings.** A timer default, Due again, whether correct answers show their explanation, spoiler protection, and the switch for the example questions. You can also reset study progress (this cannot be undone), remove your questions, or erase everything this site keeps on the device.
 
 Keyboard control is built in (**Help** in the header lists the shortcuts), and the interface is designed to stay out of the way of the question.
 
@@ -63,22 +65,7 @@ Installing dependencies needs the internet once; the built app and local server 
 
 ## How it is built
 
-React 19, TypeScript and Vite, with plain CSS and local system fonts. The calculator uses locally bundled DesQuill, Math.js, KaTeX and ml-matrix. Questions, progress, bookmarks and the question images are stored in IndexedDB, in atomic transactions, so a failed write shows an error instead of leaving data half-saved; preferences use localStorage.
-| Location                     | Responsibility                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| `src/core/model.ts`          | Central question, attempt, annotation, session, and filter types               |
-| `src/core/practice.ts`       | Pure scoring, filtering, session creation, and analytics                       |
-| `src/core/commands.ts`       | Session lifecycle and validated, idempotent answer submissions                 |
-| `src/core/taxonomy.ts`       | Scoped metadata identity and conservative label grouping                       |
-| `src/core/review.ts`         | Session outcomes, current-status queues, and historical attempt analytics      |
-| `src/importing/json.ts`      | Untrusted JSON validation and conservative duplicate handling                  |
-| `src/importing/backup.ts`    | Study-state snapshot validation (used by Reset's undo)                          |
-| `src/storage/database.ts`    | IndexedDB connection and atomic read-modify-write operations                   |
-| `src/ui/`                    | Screens, components, presentation state, and styles                            |
-| `src/ui/useQuestionTimer.ts` | Foreground timing and persistence checkpoints, independent of layout           |
-| `src/calculator/`            | Modular parser, numerics, regression, SVG graph, workspace and session adapter |
-| `tests/fixtures/synthetic.json` | Original example questions used by automated tests only                     |
-| `scripts/serve.ts`           | Dependency-free production server for built local assets                       |
+React 19, TypeScript and Vite, with SCSS and fonts bundled with the app. The calculator uses locally bundled DesQuill, Math.js, KaTeX and ml-matrix. Questions, progress, bookmarks and the question images are stored in IndexedDB, in atomic transactions, so a failed write shows an error instead of leaving data half-saved; preferences use localStorage.
 
 | Location           | Responsibility                                                              |
 | ------------------ | --------------------------------------------------------------------------- |
@@ -91,7 +78,7 @@ React 19, TypeScript and Vite, with plain CSS and local system fonts. The calcul
 | `scripts/`         | Local server, service worker, example-question builder, developer tools     |
 | `docs/`            | Design decisions and notes                                                  |
 
-Parsing, normalized data, persistence and presentation are kept separate. Durable product principles are in [AGENTS.md](AGENTS.md); see also [question format](docs/question-format.md), [practice tests](docs/practice-tests.md) and [sessions](docs/sessions.md).
+Parsing, normalized data, persistence and presentation are kept separate. Durable product principles are in [AGENTS.md](AGENTS.md); see also [the answer sheet and Due again](docs/answer-sheet.md), [question format](docs/question-format.md), [practice tests](docs/practice-tests.md) and [sessions](docs/sessions.md).
 
 ## Verify
 

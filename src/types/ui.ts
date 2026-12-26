@@ -7,7 +7,7 @@ export type Mutate = (fn: (data: StudyData) => void) => Promise<StudyData>;
 export type RetryKind = "mistakes" | "unanswered" | "entire";
 
 /** Where a Review shortcut starts a session from. */
-export type ReviewSource = "mistakes" | "unanswered" | "bookmarks";
+export type ReviewSource = "due" | "mistakes" | "unanswered" | "bookmarks";
 
 /** The screens the app switches between. */
 export type Page =

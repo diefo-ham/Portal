@@ -8,6 +8,9 @@ export type StudyPreferencesProps = {
   onShowCorrectExplanations: (value: boolean) => void;
   deleteRemovesAnswers: boolean;
   onDeleteRemovesAnswers: (value: boolean) => void;
+  /** "Due again" in Review, worked out from saved answers (core/schedule.ts). */
+  dueAgain: boolean;
+  onDueAgain: (value: boolean) => void;
   /** Whether this test has practice-test questions worth protecting (the SAT). */
   offerProtection: boolean;
   protectedTests: boolean;
@@ -30,6 +33,8 @@ export const StudyPreferences = ({
   onShowCorrectExplanations,
   deleteRemovesAnswers,
   onDeleteRemovesAnswers,
+  dueAgain,
+  onDueAgain,
   offerProtection,
   protectedTests,
   onProtectedTests,
@@ -54,6 +59,14 @@ export const StudyPreferences = ({
         label={t("Show explanations after correct answers")}
         hint={t(
           "When off, correct answers stay concise and the explanation remains available on request. Incorrect answers always show it.",
+        )}
+      />
+      <PreferenceToggle
+        checked={dueAgain}
+        onChange={onDueAgain}
+        label={t("Bring questions back with Due again")}
+        hint={t(
+          "Questions you got right return in Review after 1 day, then 3 days, then longer each time, so you see them again before you forget them. A miss starts over. Turning this off only hides the list; no answers change.",
         )}
       />
       <PreferenceToggle

@@ -96,6 +96,7 @@ test("header order, concise help, and ordinary overlays dismiss outside", async 
   await dialog.dispatchEvent("click");
   await expect(dialog).not.toBeVisible();
 
+  await page.getByText("Choose your own set", { exact: true }).click();
   await page.getByRole("button", { name: /Domain:/ }).click();
   await expect(page.locator(".multi-options")).toBeVisible();
   await page

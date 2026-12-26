@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AssessmentInfo } from "../../core/assessments";
 import type { Assessment } from "../../core/model";
 import { Help } from "../Help";
@@ -16,6 +16,13 @@ export type AppHeaderProps = {
   page: Page;
   /** A Practice Test or timed test is open, so "Tests" stays highlighted. */
   testOpen: boolean;
+  /** How much of this test's bank has been answered. */
+  progress?: { answered: number; total: number };
+  /** Days to the exam, when a date is set and still ahead. */
+  daysLeft?: number;
+  /** Questions due again; shown beside Review. */
+  dueCount?: number;
+  onAppearance?: () => void;
   onHome: () => void;
   onNavigate: (page: Page) => void;
   onSwitchAssessment: (next: Assessment) => void;
@@ -27,6 +34,10 @@ export const AppHeader = ({
   assessments,
   page,
   testOpen,
+  progress,
+  daysLeft,
+  dueCount = 0,
+  onAppearance,
   onHome,
   onNavigate,
   onSwitchAssessment,
@@ -48,6 +59,16 @@ export const AppHeader = ({
     setToggled(true);
     setCollapsed(!collapsed);
   };
+  // On a narrow screen the navigation is a row that slides: keep the current
+  // page's pill in it.
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = header.current?.querySelector("nav");
+    const pill = row?.querySelector<HTMLElement>("[aria-current]");
+    if (row && pill && row.scrollWidth > row.clientWidth)
+      row.scrollLeft =
+        pill.offsetLeft - (row.clientWidth - pill.offsetWidth) / 2;
+  }, [page]);
   // One stroke style for every icon; they are decoration beside a text label.
   const icons: Partial<Record<Page, string>> = {
     home: "M4 16V5l6-2 6 2v11M8 16v-5h4v5",
@@ -72,6 +93,7 @@ export const AppHeader = ({
   else if (info.fixedTests) links.push(["tests", "Tests"]);
   return (
     <header
+      ref={header}
       className={`app-header ${collapsed ? "rail-collapsed" : ""} ${settling ? "rail-settling" : ""} ${toggled ? "rail-toggled" : ""}`}
       onMouseLeave={() => setSettling(false)}
       onBlur={(event) => {
@@ -113,6 +135,28 @@ export const AppHeader = ({
           </button>
         ))}
       </div>
+      {progress && progress.total > 0 && (
+        <div className="rail-progress">
+          <span className="rail-bar" aria-hidden="true">
+            <i
+              style={{
+                width: `${(100 * progress.answered) / progress.total}%`,
+              }}
+            />
+          </span>
+          <span className="nav-label">
+            {t("{answered} of {total} answered", progress)}
+            {daysLeft !== undefined && (
+              <>
+                {" · "}
+                {t(daysLeft === 1 ? "{n} day left" : "{n} days left", {
+                  n: daysLeft,
+                })}
+              </>
+            )}
+          </span>
+        </div>
+      )}
       <nav aria-label={t("Main navigation")}>
         {links.map(([id, label]) => {
           const current =
@@ -126,6 +170,15 @@ export const AppHeader = ({
             >
               {icon(id)}
               <span className="nav-label">{t(label)}</span>
+              {id === "review" && dueCount > 0 && (
+                <span
+                  className="nav-count"
+                  aria-hidden="true"
+                  title={t("{n} due again", { n: dueCount })}
+                >
+                  {dueCount > 99 ? "99+" : dueCount}
+                </span>
+              )}
             </button>
           );
         })}
@@ -143,6 +196,19 @@ export const AppHeader = ({
           </span>
         </button>
       </nav>
+      {onAppearance && (
+        <button
+          className="look-pill"
+          aria-label={t("Appearance")}
+          title={t("Appearance")}
+          onClick={onAppearance}
+        >
+          <i aria-hidden="true" />
+          <span className="nav-label" aria-hidden="true">
+            {t("Appearance")}
+          </span>
+        </button>
+      )}
       <button className="rail-toggle" onClick={toggleRail}>
         <svg className="nav-icon" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M3 4h14v12H3zM8 4v12" />

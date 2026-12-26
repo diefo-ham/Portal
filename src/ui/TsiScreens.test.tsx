@@ -88,6 +88,8 @@ describe("Settings", () => {
       onShowCorrectExplanations: vi.fn(),
       deleteRemovesAnswers: false,
       onDeleteRemovesAnswers: vi.fn(),
+      dueAgain: true,
+      onDueAgain: vi.fn(),
       offerProtection: false,
       protectedTests: false,
       onProtectedTests: vi.fn(),

@@ -77,7 +77,7 @@ test("there is no Source filter, and a session shows no Official or Original tag
   page,
 }) => {
   await seed(page);
-  await page.getByText("Refine selection").click();
+  await page.getByText("Choose your own set").click();
   await expect(page.getByText("Source", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Mathematics" }).first().click();
   await page.getByRole("button", { name: /Start practice/ }).click();

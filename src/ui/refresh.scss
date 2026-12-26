@@ -34,9 +34,6 @@ button:active:not(:disabled),
 .file-button:active {
   transform: scale(0.975);
 }
-.primary {
-  border-radius: 0.625rem;
-}
 .primary:hover:not(:disabled) {
   box-shadow: 0 0.375rem 1rem -0.375rem var(--accent);
 }
@@ -59,11 +56,11 @@ button:active:not(:disabled),
   gap: 0.125rem;
   padding: 0.1875rem;
   border: 0;
-  border-radius: 0.5625rem;
+  border-radius: 999px;
   background: var(--surface);
   overflow: visible;
   button {
-    border-radius: 0.4375rem;
+    border-radius: 999px;
     font-weight: 600;
     & + button {
       border-left: 0;
@@ -112,7 +109,7 @@ button:active:not(:disabled),
 .brand b {
   font-weight: 600;
 }
-/* The mark: a graduation cap cut out of a tile in the current test's colour. */
+/* The mark: a tile in the current accent (BrandMark.tsx). */
 .brand-icon {
   flex: none;
   width: 2rem;
@@ -150,20 +147,22 @@ button:active:not(:disabled),
    and the page keeps the full height. Narrower screens keep the top bar. */
 @media (min-width: 68.8125rem) {
   body:has(#root > .app-header) {
-    padding-left: var(--rail);
+    padding-left: calc(var(--shell-left) + var(--rail) + var(--shell-gap));
+    padding-right: var(--shell-left);
   }
   .app-header {
     position: fixed;
-    inset: 0 auto 0 0;
-    background: var(--bg);
+    inset: 1rem auto 1rem var(--shell-left);
+    background: var(--paper);
     width: var(--rail);
     min-height: 0;
     flex-direction: column;
     align-items: stretch;
-    gap: 1.25rem;
-    padding: 1.5rem 0.875rem 1.25rem;
-    border-bottom: 0;
-    border-right: 1px solid var(--line);
+    gap: 1rem;
+    padding: 1.125rem 0.84375rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
     overflow-y: auto;
   }
   .brand {
@@ -183,10 +182,10 @@ button:active:not(:disabled),
     display: flex;
     align-items: center;
     gap: 0.6875rem;
-    min-height: 2.375rem;
+    min-height: 2.625rem;
     padding: 0 0.625rem;
     border: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     font-size: 0.875rem;
     font-weight: 500;
     text-align: left;
@@ -198,9 +197,9 @@ button:active:not(:disabled),
   }
   .app-header nav .active,
   .app-header nav .active:hover:not(:disabled) {
-    background: var(--paper);
+    background: var(--surface-selected);
     color: var(--ink);
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent);
+    font-weight: 600;
   }
   .app-header nav .active .nav-icon {
     color: var(--accent);
@@ -236,33 +235,31 @@ button:active:not(:disabled),
     font-weight: 600;
     line-height: 1;
   }
-  .page {
-    min-height: 100dvh;
-    padding-top: 3rem;
-  }
 
   /* The rail can shrink to its icons. It then opens over the page on hover or
      keyboard focus, so the page underneath never shifts. */
-  .rail-toggle {
+  .rail-toggle,
+  .look-pill {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 0.6875rem;
-    min-height: 2.375rem;
+    min-height: 2.5rem;
     padding: 0 0.625rem;
     border: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: transparent;
     color: var(--muted);
     font-size: 0.8125rem;
     text-align: left;
     white-space: nowrap;
   }
-  .rail-toggle:hover:not(:disabled) {
+  :is(.rail-toggle, .look-pill):hover:not(:disabled) {
     background: var(--surface);
     color: var(--ink);
   }
   body:has(#root > .app-header.rail-collapsed) {
-    padding-left: var(--rail-slim);
+    padding-left: calc(var(--shell-left) + var(--rail-slim) + var(--shell-gap));
   }
   body:has(#root > .app-header.rail-toggled) {
     transition:
@@ -275,7 +272,7 @@ button:active:not(:disabled),
      swapped in or out. */
   .app-header.rail-collapsed {
     --rail-inner: 2.3125rem;
-    --rail-wide: calc(var(--rail) - 1.75rem);
+    --rail-wide: calc(var(--rail) - 1.6875rem);
     width: var(--rail-slim);
     overflow: hidden auto;
     z-index: 5;
@@ -284,7 +281,14 @@ button:active:not(:disabled),
       box-shadow 220ms var(--ease);
   }
   .app-header.rail-collapsed
-    :is(.brand, nav, .assessment-switch, .rail-toggle) {
+    :is(
+      .brand,
+      nav,
+      .assessment-switch,
+      .rail-progress,
+      .look-pill,
+      .rail-toggle
+    ) {
     flex-shrink: 0;
     width: var(--rail-inner);
     min-width: 0;
@@ -340,7 +344,14 @@ button:active:not(:disabled),
     width: var(--rail);
     box-shadow: var(--shadow);
     transition-delay: 80ms;
-    :is(.brand, nav, .assessment-switch, .rail-toggle) {
+    :is(
+      .brand,
+      nav,
+      .assessment-switch,
+      .rail-progress,
+      .look-pill,
+      .rail-toggle
+    ) {
       width: var(--rail-wide);
       transition-delay: 80ms;
     }
@@ -365,11 +376,11 @@ button:active:not(:disabled),
 /* Home and the shared filter controls. */
 .section-segments {
   border: 0;
-  border-radius: 0.5625rem;
+  border-radius: 999px;
   background: var(--surface);
 }
 .section-segments button {
-  border-radius: 0.4375rem;
+  border-radius: 999px;
   color: var(--ink);
   font-size: 0.8125rem;
   font-weight: 500;
@@ -382,13 +393,6 @@ button:active:not(:disabled),
   background: var(--accent);
   color: var(--on-accent);
   box-shadow: none;
-}
-.practice-composer {
-  padding: 1.5rem 1.75rem;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--paper);
-  box-shadow: var(--shadow);
 }
 .composer-start .primary {
   min-height: 2.75rem;
@@ -675,12 +679,6 @@ dialog {
    it, so 0% no longer looks like a full dial. */
 .gauge-incorrect {
   stroke-width: 5;
-}
-
-@media (max-width: 43.75rem) {
-  .practice-composer {
-    padding: 1.25rem;
-  }
 }
 
 /* A phone held upright makes a PDF question's text very small: suggest turning

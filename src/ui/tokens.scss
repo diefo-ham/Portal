@@ -1,7 +1,8 @@
-/* Colours are plain hex (the browser specs read them to check contrast). They are
-   generated from one recipe: a quiet "desk" tinted by the current test's hue (SAT
-   green, PAA blue, TSI plum) and one bright "sheet" (--paper) for the question.
-   Correct, incorrect and warning keep the same hue in every test. */
+/* Colours are plain hex (the browser specs read them to check contrast). The
+   tinted ones are what palette.ts makes of each test's default accent (SAT green,
+   PAA blue, TSI plum); a unit test keeps the two the same. When someone picks
+   another accent or tint, appearance.ts sets the same names on <html>. Correct,
+   incorrect and warning keep the same hue whatever the accent is. */
 @font-face {
   font-family: "Literata Variable";
   font-style: normal;
@@ -46,22 +47,26 @@
   color-scheme: light;
   --font-reading:
     "Literata Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  /* The Appearance drawer can point headings at the text font instead. */
+  --font-heading: var(--font-reading);
   --font-ui: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
   --font-data: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
-  --bg: #e5eee8;
-  --paper: #fdfcf9;
-  --surface: #d8e3db;
-  --surface-hover: #ccdad0;
-  --surface-selected: #cae6d3;
-  --ink: #16231a;
-  --muted: #4c5950;
-  --line: #c6d1c9;
-  --line-strong: #97aa9c;
-  --control-border: #6d8073;
+  --bg: #e2eae2;
+  --bg-deep: #cbdcce;
+  --paper: #fafaf6;
+  --surface: #d6e1d6;
+  --surface-hover: #c8d6c9;
+  --surface-selected: #c9dacb;
+  --ink: #1b271f;
+  --muted: #4f5d53;
+  --line: #c9d2c8;
+  --line-strong: #95a498;
+  --control-border: #728276;
   --accent: #1e5a38;
-  --accent-hover: #024726;
+  --accent-hover: #123e25;
   --on-accent: #fcfaf3;
-  --focus: #1e7546;
+  --focus: #1e5a38;
+  --outcome-unanswered: #c9d2c8;
   --correct: #15632f;
   --correct-surface: #d9f3dd;
   --incorrect: #92361f;
@@ -70,11 +75,10 @@
   --warning-surface: #f8eac6;
   --outcome-correct: #439458;
   --outcome-incorrect: #c16048;
-  --outcome-unanswered: #c6d1c9;
   --shadow: 0 1px 2px #16231a14, 0 0.75rem 2rem -0.75rem #16231a38;
   --dialog-shadow: 0 1.25rem 5rem #16231a3d;
   --backdrop: #16231a66;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   --radius-lg: 0.875rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -86,25 +90,30 @@
   --control-height: 2.5rem;
   --motion: 150ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --rail: 13.5rem;
+  --rail: 15.5rem;
   --rail-slim: 4rem;
+  /* The sidebar card and the page beside it, centred together. */
+  --shell-left: max(1rem, calc((100vw - 82rem) / 2));
+  --shell-gap: 1.25rem;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0e1510;
-  --paper: #1c241f;
-  --surface: #161e18;
-  --surface-hover: #27312a;
-  --surface-selected: #243c2c;
+  --bg: #131915;
+  --bg-deep: #141e18;
+  --paper: #1d221f;
+  --surface: #19201b;
+  --surface-hover: #29322b;
+  --surface-selected: #294030;
   --ink: #eae8df;
-  --muted: #a8b5ac;
-  --line: #374039;
-  --line-strong: #56695c;
-  --control-border: #6d8073;
-  --accent: #8ecfa4;
-  --accent-hover: #a1e3b7;
-  --on-accent: #0c1610;
-  --focus: #81d39f;
+  --muted: #a1aca4;
+  --line: #37413a;
+  --line-strong: #5b6a5f;
+  --control-border: #738478;
+  --accent: #8fcfa5;
+  --accent-hover: #b1dec0;
+  --on-accent: #0d1410;
+  --focus: #8fcfa5;
+  --outcome-unanswered: #48534b;
   --correct: #89d298;
   --correct-surface: #1f3423;
   --incorrect: #f8a18a;
@@ -113,79 +122,86 @@
   --warning-surface: #372c15;
   --outcome-correct: #63ab74;
   --outcome-incorrect: #d1755e;
-  --outcome-unanswered: #465049;
   --shadow: 0 1px 2px #0000004d, 0 0.875rem 2.25rem -0.875rem #00000099;
   --dialog-shadow: 0 1.25rem 5rem #000000a6;
   --backdrop: #050806b3;
 }
 :root[data-assessment="PAA"] {
-  --bg: #e5ecf3;
-  --surface: #d8e1ea;
-  --surface-hover: #ccd7e3;
-  --surface-selected: #cbe1f8;
-  --ink: #16202b;
-  --muted: #4c5661;
-  --line: #c6cfd8;
-  --line-strong: #97a7b7;
-  --control-border: #6d7c8c;
+  --bg: #e2e8ec;
+  --bg-deep: #cbd9e4;
+  --paper: #fafaf8;
+  --surface: #d6dfe2;
+  --surface-hover: #c8d4d8;
+  --surface-selected: #c9d7e0;
+  --ink: #1b2529;
+  --muted: #4f5b5f;
+  --line: #c9d1d0;
+  --line-strong: #95a2a5;
+  --control-border: #728083;
   --accent: #255079;
-  --accent-hover: #103c65;
-  --focus: #2a669f;
-  --outcome-unanswered: #c6cfd8;
+  --accent-hover: #173755;
+  --on-accent: #fcfaf3;
+  --focus: #255079;
+  --outcome-unanswered: #c9d1d0;
 }
 :root[data-assessment="PAA"][data-theme="dark"] {
-  --bg: #0e1319;
-  --paper: #1d2228;
-  --surface: #161c23;
-  --surface-hover: #272f37;
-  --surface-selected: #253749;
+  --bg: #13181a;
+  --bg-deep: #141c22;
+  --paper: #1d2222;
+  --surface: #191f21;
+  --surface-hover: #293133;
+  --surface-selected: #293c4a;
   --ink: #eae8df;
-  --muted: #a8b2be;
-  --line: #373e45;
-  --line-strong: #576574;
-  --control-border: #6d7c8c;
-  --accent: #91c3f6;
-  --accent-hover: #a4d6ff;
-  --on-accent: #0d151c;
-  --focus: #86c3ff;
-  --outcome-unanswered: #474e56;
+  --muted: #a1abaa;
+  --line: #374041;
+  --line-strong: #5b6869;
+  --control-border: #738285;
+  --accent: #92c3f5;
+  --accent-hover: #b3d5f9;
+  --on-accent: #0d1410;
+  --focus: #92c3f5;
+  --outcome-unanswered: #485252;
 }
 :root[data-assessment="TSI"] {
-  --bg: #efe9f0;
-  --surface: #e5dce6;
-  --surface-hover: #dcd2de;
-  --surface-selected: #ead6ef;
-  --ink: #251b27;
-  --muted: #5b515d;
-  --line: #d3cbd4;
-  --line-strong: #ad9fb1;
-  --control-border: #837586;
+  --bg: #eae6e9;
+  --bg-deep: #ddd2df;
+  --paper: #fbf9f8;
+  --surface: #e0dbdf;
+  --surface-hover: #d5cfd4;
+  --surface-selected: #dbd1db;
+  --ink: #252327;
+  --muted: #56565a;
+  --line: #d0cece;
+  --line-strong: #a09ea2;
+  --control-border: #7d7d80;
   --accent: #613d6a;
-  --accent-hover: #4e2a56;
-  --focus: #7e4d8a;
-  --outcome-unanswered: #d3cbd4;
+  --accent-hover: #43294a;
+  --on-accent: #fcfaf3;
+  --focus: #613d6a;
+  --outcome-unanswered: #d0cece;
 }
 :root[data-assessment="TSI"][data-theme="dark"] {
-  --bg: #161117;
-  --paper: #252026;
-  --surface: #1f1920;
-  --surface-hover: #322b34;
-  --surface-selected: #3f2f42;
+  --bg: #171619;
+  --bg-deep: #1d191f;
+  --paper: #202121;
+  --surface: #1e1e20;
+  --surface-hover: #302f32;
+  --surface-selected: #403544;
   --ink: #eae8df;
-  --muted: #b7adb9;
-  --line: #413b42;
-  --line-strong: #6b5e6e;
-  --control-border: #837586;
-  --accent: #d8abe2;
-  --accent-hover: #ecbef6;
-  --on-accent: #181119;
-  --focus: #dda7ea;
-  --outcome-unanswered: #514a53;
+  --muted: #a7a9a9;
+  --line: #3d3e3f;
+  --line-strong: #646567;
+  --control-border: #7e7e82;
+  --accent: #d7ace2;
+  --accent-hover: #e3c5eb;
+  --on-accent: #0d1410;
+  --focus: #d7ace2;
+  --outcome-unanswered: #4e5050;
 }
 /* Provide an appropriate first paint before the local appearance module runs. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    background: #0e1510;
+    background: #131915;
     color: #eae8df;
     color-scheme: dark;
   }

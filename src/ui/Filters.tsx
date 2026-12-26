@@ -18,17 +18,11 @@ export type FiltersProps = {
   data: StudyData;
   value: FilterValues;
   onChange: (f: FilterValues) => void;
-  compact?: boolean;
-  advanced?: boolean;
+  /** Only the part buttons, or everything but them; absent shows all filters. */
+  only?: "sections" | "rest";
 };
 
-export const Filters = ({
-  data,
-  value,
-  onChange,
-  compact = false,
-  advanced = false,
-}: FiltersProps) => {
+export const Filters = ({ data, value, onChange, only }: FiltersProps) => {
   const t = useT();
   const assessment = useAssessment();
   const info = assessmentInfo(assessment);
@@ -103,34 +97,36 @@ export const Filters = ({
   };
   return (
     <div className="filters">
-      {!advanced && (
-        <>
-          <div
-            className={`section-filter ${info.parts.length > 2 ? "wide" : ""}`}
-          >
-            <span className="filter-label">
-              {t(info.id === "SAT" ? "Section" : "Test")}{" "}
-              <span className="filter-hint">
-                {t("· any if none is selected")}
-              </span>
+      {only !== "rest" && (
+        <div
+          className={`section-filter ${info.parts.length > 2 ? "wide" : ""}`}
+        >
+          <span className="filter-label">
+            {t(info.id === "SAT" ? "Section" : "Test")}{" "}
+            <span className="filter-hint">
+              {t("· any if none is selected")}
             </span>
-            <div
-              className="section-segments"
-              role="group"
-              aria-label={t(info.id === "SAT" ? "Section" : "Test")}
-            >
-              {info.parts.map((part) => (
-                <button
-                  type="button"
-                  key={part.id}
-                  aria-pressed={sections.includes(part.id)}
-                  onClick={() => toggleSection(part.id)}
-                >
-                  {part.label}
-                </button>
-              ))}
-            </div>
+          </span>
+          <div
+            className="section-segments"
+            role="group"
+            aria-label={t(info.id === "SAT" ? "Section" : "Test")}
+          >
+            {info.parts.map((part) => (
+              <button
+                type="button"
+                key={part.id}
+                aria-pressed={sections.includes(part.id)}
+                onClick={() => toggleSection(part.id)}
+              >
+                {part.label}
+              </button>
+            ))}
           </div>
+        </div>
+      )}
+      {only !== "sections" && (
+        <>
           <MultiSelect
             label={t("Domain")}
             options={taxonomyOptions(relevant, "domain")}
@@ -165,10 +161,6 @@ export const Filters = ({
               })
             }
           />
-        </>
-      )}
-      {!compact && (
-        <>
           {(skillOptions.length > 1 || !!value.skills?.length) && (
             <MultiSelect
               label={t("Skill")}

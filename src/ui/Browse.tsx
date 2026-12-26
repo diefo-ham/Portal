@@ -280,6 +280,9 @@ export const Browse = ({
                     onClick={() => open(question)}
                     aria-label={`${String(index + 1).padStart(2, "0")} ${sectionName(question.section)} ${question.stem}`}
                   >
+                    <span
+                      className={`row-dot ${attempt ? (attempt.correct ? "right" : "missed") : "open"}`}
+                    />
                     <span className="row-number">
                       {String(index + 1).padStart(2, "0")}
                     </span>
