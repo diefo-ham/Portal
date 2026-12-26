@@ -29,6 +29,29 @@ export function sessionOutcomes(data: StudyData, session: Session) {
   };
 }
 
+/** The skills with the most misses among `missedIds`, at most three. */
+export function weakestSkills(data: StudyData, missedIds: readonly string[]) {
+  const missed = new Set(missedIds);
+  const skills = new Map<
+    string,
+    { key: string; skill: string; ids: string[] }
+  >();
+  for (const q of data.questions) {
+    if (!missed.has(q.id)) continue;
+    const key = skillKey(q);
+    const entry = skills.get(key) ?? {
+      key,
+      skill: metadataName(q.skill || q.domain),
+      ids: [],
+    };
+    entry.ids.push(q.id);
+    skills.set(key, entry);
+  }
+  return [...skills.values()]
+    .sort((a, b) => b.ids.length - a.ids.length)
+    .slice(0, 3);
+}
+
 export interface SessionTiming {
   /** Cumulative active Practice time across every visited question. */
   totalMs?: number;

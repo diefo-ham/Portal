@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Session, StudyData } from "../core/model";
 import { sessionOutcomes } from "../core/review";
 import { SESSION_NAME_MAX_LENGTH, sessionDisplayName } from "../core/sessions";
-import { useT } from "./i18n";
+import { useAssessment, useT } from "./i18n";
+import { assessmentInfo } from "../core/assessments";
 import { useClickOutside } from "@/src/helpers/useClickOutside";
 
 export type SessionRowProps = {
@@ -14,6 +15,8 @@ export type SessionRowProps = {
   onToggleStar: (id: string) => void;
   onRepractice?: (session: Session) => void;
   removesAnswers?: boolean;
+  /** The one set to pick up next: it says so, and looks like the way in. */
+  prominent?: boolean;
 };
 
 export const SessionRow = ({
@@ -25,8 +28,10 @@ export const SessionRow = ({
   onToggleStar,
   onRepractice,
   removesAnswers = false,
+  prominent = false,
 }: SessionRowProps) => {
   const t = useT();
+  const { language } = assessmentInfo(useAssessment());
   const label = sessionDisplayName(data, session, t);
   const result = sessionOutcomes(data, session);
   const answered = result.correct.length + result.incorrect.length;
@@ -53,7 +58,7 @@ export const SessionRow = ({
 
   return (
     <div
-      className={`study-session-row ${session.finishedAt ? "completed" : "unfinished"}`}
+      className={`study-session-row ${session.finishedAt ? "completed" : "unfinished"} ${prominent ? "prominent" : ""}`}
       ref={root}
     >
       <button
@@ -65,13 +70,21 @@ export const SessionRow = ({
         <span className="session-row-meta">
           {session.finishedAt
             ? `${answered ? t("{correct} of {answered} answered correctly", { correct: result.correct.length, answered }) : t("{n} unanswered", { n: result.unanswered.length })} · ${t("completed {date}", { date: new Date(session.finishedAt).toLocaleDateString() })}`
-            : `${t("{n} answered", { n: answered })} · ${t("{n} left", { n: result.unanswered.length })} · ${t("started {date}", { date: new Date(session.startedAt).toLocaleString() })}`}
+            : `${t("{n} answered", { n: answered })} · ${t("{n} left", { n: result.unanswered.length })} · ${t("started {date}", { date: new Date(session.startedAt).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" }) })}`}
         </span>
+        {prominent && (
+          <span className="session-row-go" aria-hidden="true">
+            {t("Resume")}
+          </span>
+        )}
       </button>
       <button
         className={`session-star ${session.starred ? "selected" : ""}`}
         aria-pressed={!!session.starred}
-        aria-label={t(session.starred ? "Unstar session {label}" : "Star session {label}", { label })}
+        aria-label={t(
+          session.starred ? "Unstar session {label}" : "Star session {label}",
+          { label },
+        )}
         title={session.starred ? t("Unstar session") : t("Star session")}
         onClick={() => onToggleStar(session.id)}
       >
@@ -184,9 +197,7 @@ export const SessionRow = ({
         className="practice-dialog session-delete-dialog"
         aria-labelledby={`delete-session-${session.id}`}
       >
-        <h2 id={`delete-session-${session.id}`}>
-          {t("Delete this session?")}
-        </h2>
+        <h2 id={`delete-session-${session.id}`}>{t("Delete this session?")}</h2>
         <p>
           {t(
             removesAnswers

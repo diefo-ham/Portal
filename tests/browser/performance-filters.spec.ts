@@ -17,6 +17,7 @@ test("Section, Domain, Skill, and Answer Status remain compatible", async ({
   await expect(
     section.locator('button[aria-pressed="true"]'),
   ).toHaveCount(0);
+  await page.getByText("Choose your own set", { exact: true }).click();
   await page.getByRole("button", { name: /^Domain:/ }).click();
   let domains = page.getByRole("group", { name: "Domain", exact: true });
   await domains.getByLabel("Craft and Structure", { exact: true }).check();
@@ -41,7 +42,6 @@ test("Section, Domain, Skill, and Answer Status remain compatible", async ({
   ).toHaveCount(0);
   await domains.getByLabel("Algebra", { exact: true }).check();
   await domains.getByRole("button", { name: "Done", exact: true }).click();
-  await page.getByText("Refine selection", { exact: true }).click();
   await page.getByRole("button", { name: /^Skill:/ }).click();
   const skills = page.getByRole("group", { name: "Skill", exact: true });
   await skills.getByLabel("Linear functions", { exact: true }).check();

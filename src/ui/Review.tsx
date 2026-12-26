@@ -2,6 +2,7 @@ import { useState } from "react";
 import { offersProtection } from "../core/assessments";
 import type { StudyData } from "../core/model";
 import { reviewQueues, sessionOutcomes, sessionTiming } from "../core/review";
+import { DUE_SET_SIZE } from "../core/schedule";
 import { sessionDisplayName } from "../core/sessions";
 import { PerformanceOverview } from "./PerformanceOverview";
 import { formatElapsed } from "./formatTime";
@@ -11,6 +12,8 @@ import type { ReviewSource } from "@/src/types/ui";
 export type ReviewProps = {
   data: StudyData;
   protectTests: boolean;
+  /** Questions due again, or undefined when that is switched off in Settings. */
+  dueIds?: string[];
   onStart: (ids: string[], source?: ReviewSource) => void;
   onOpen: (id: string) => void;
 };
@@ -18,6 +21,7 @@ export type ReviewProps = {
 export const Review = ({
   data,
   protectTests,
+  dueIds,
   onStart,
   onOpen,
 }: ReviewProps) => {
@@ -45,12 +49,41 @@ export const Review = ({
           "Return to a mistake, finish what you left, or try a familiar set again.",
         )}
       </p>
-      <PerformanceOverview
-        data={data}
-        protectTests={protectTests}
-        mistakeIds={queues.mistakes}
-        onStart={(ids, source) => onStart(ids, source)}
-      />
+      {dueIds && (
+        <section
+          className={`due-again ${dueIds.length ? "" : "quiet"}`}
+          aria-labelledby="due-heading"
+        >
+          <div>
+            <h2 id="due-heading">{t("Due again")}</h2>
+            <p>
+              {dueIds.length
+                ? t(
+                    dueIds.length === 1
+                      ? "{n} question you got right is ready for another look."
+                      : "{n} questions you got right are ready for another look.",
+                    { n: dueIds.length },
+                  )
+                : t("Nothing is due today.")}
+            </p>
+            <p className="small muted">
+              {t(
+                "Right answers return after 1 day, then 3 days, then longer each time, so you see them again before you forget them. A miss waits in Mistakes instead. Settings can turn this off.",
+              )}
+            </p>
+          </div>
+          {dueIds.length > 0 && (
+            <button
+              className="primary"
+              onClick={() => onStart(dueIds.slice(0, DUE_SET_SIZE), "due")}
+            >
+              {t("Practice {n} due", {
+                n: Math.min(dueIds.length, DUE_SET_SIZE),
+              })}
+            </button>
+          )}
+        </section>
+      )}
       <div className="review-paths">
         <section>
           <h2>{t("Mistakes")}</h2>
@@ -116,6 +149,12 @@ export const Review = ({
           "A later answer updates these queues; original session results remain unchanged.",
         )}
       </p>
+      <PerformanceOverview
+        data={data}
+        protectTests={protectTests}
+        mistakeIds={queues.mistakes}
+        onStart={(ids, source) => onStart(ids, source)}
+      />
       <h2 className="spaced">{t("Your sessions")}</h2>
       {!recent.length && (
         <p className="muted">

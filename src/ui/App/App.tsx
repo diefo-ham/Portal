@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   ASSESSMENTS,
   assessmentInfo,
-  isAssessment,
   hasImportedQuestions,
   scopeStudyData,
 } from "../../core/assessments";
@@ -37,7 +36,14 @@ import {
   removeQuestionLibrary,
   storageErrorMessage,
 } from "../../storage/localData";
-import { useAppearance } from "../AppearanceSettings";
+import { useAppearance } from "../useAppearance";
+import { AppearanceDrawer } from "../AppearanceDrawer";
+import { LAST_KEY, openingAssessment, routeOf } from "../route";
+import { useExamDates } from "../useExamDates";
+import { useToday } from "../useToday";
+import { daysUntil } from "../../core/examDate";
+import { DUE_SET_SIZE, dueQuestionIds } from "../../core/schedule";
+import { answerSheet } from "../../core/sheet";
 import { Browse } from "../Browse";
 import { AddPdfsDialog } from "../AddPdfsDialog";
 import { AssessmentProvider, translator } from "../i18n";
@@ -59,10 +65,8 @@ import {
   timedTestRetryFilters,
 } from "./retry";
 import { SettingsPage } from "./SettingsPage";
-import type { Page } from "@/src/types/ui";
+import type { Page, ReviewSource } from "@/src/types/ui";
 
-/** Which test the person last used; a fresh browser starts on the SAT. */
-const LAST_KEY = "sat-last-assessment";
 const PROTECT_KEY = "sat-protect-tests";
 /** Where each "Include example questions" setting is kept: one for the SAT and the PAA together, one for the TSI. */
 const EXAMPLES_KEYS = {
@@ -74,26 +78,12 @@ const readExamples = (setting: ExamplesSetting) => {
   const stored = readStorage(EXAMPLES_KEYS[setting]);
   return stored === "true" ? true : stored === "false" ? false : undefined;
 };
-/** Hash routes work on any static host; no server rewrite is needed. */
-const routeOf = (): Assessment | undefined => {
-  const hash = location.hash.toLowerCase();
-  return hash.startsWith("#/paa")
-    ? "PAA"
-    : hash.startsWith("#/tsi")
-      ? "TSI"
-      : hash.startsWith("#/sat")
-        ? "SAT"
-        : undefined;
-};
-const lastChoice = (): Assessment | undefined => {
-  const last = readStorage(LAST_KEY);
-  return isAssessment(last) ? last : undefined;
-};
 export const App = () => {
-  const appearance = useAppearance();
-  const [assessment, setAssessment] = useState<Assessment>(
-    () => routeOf() ?? lastChoice() ?? "SAT",
-  );
+  const [assessment, setAssessment] = useState<Assessment>(openingAssessment);
+  const appearance = useAppearance(assessment);
+  const [lookOpen, setLookOpen] = useState(false);
+  const [examDates, setExamDate] = useExamDates();
+  const today = useToday();
   const info = assessmentInfo(assessment);
   const t = useMemo(() => translator(assessment), [assessment]);
   const {
@@ -194,7 +184,19 @@ export const App = () => {
   );
   const [showCorrectExplanations, setShowCorrectExplanations] =
     usePersistedBoolean("sat-show-correct-explanations", false);
+  const [dueAgain, setDueAgain] = usePersistedBoolean("sat-due-again", true);
   const protect = info.protectedTests && protectedTests;
+  // `today` is a dependency so marks fade, and questions fall due, overnight.
+  const sheet = useMemo(
+    () => (scoped ? answerSheet(scoped, assessment, protect) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scoped, assessment, protect, today],
+  );
+  const dueIds = useMemo(
+    () => (scoped && dueAgain ? dueQuestionIds(scoped, protect) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scoped, dueAgain, protect, today],
+  );
   const [filters, setFilters] = useState<FilterValues>(() => ({
     ...defaultFilters,
     active:
@@ -236,10 +238,6 @@ export const App = () => {
   useEffect(() => {
     document.documentElement.lang = info.language;
   }, [info.language]);
-  // Each test tints the page with its own hue (tokens.scss).
-  useEffect(() => {
-    document.documentElement.dataset.assessment = assessment;
-  }, [assessment]);
   useEffect(() => {
     const sync = () => {
       const linked = routeOf();
@@ -385,6 +383,15 @@ export const App = () => {
     const { filters: again, name } = sessionRetry(session, "entire");
     void start(session.questionIds, 0, again, name);
   };
+  const startReview = (ids: string[], source?: ReviewSource) =>
+    void start(
+      ids,
+      0,
+      reviewFilters(source, protect),
+      source === "due" ? t("Due again") : undefined,
+    );
+  const examDate = examDates[assessment];
+  const daysLeft = examDate ? daysUntil(examDate) : undefined;
   const clearStudyFilters = () =>
     changeFilters({ ...filters, status: "", statuses: [], bookmark: "" });
   const removePdf = (key: string) =>
@@ -437,6 +444,12 @@ export const App = () => {
           testOpen={
             !!(current?.practiceTest || current?.timedTest || current?.tsiTest)
           }
+          progress={sheet}
+          daysLeft={
+            daysLeft !== undefined && daysLeft > 0 ? daysLeft : undefined
+          }
+          dueCount={dueIds?.length}
+          onAppearance={() => setLookOpen(true)}
           onHome={() => setPage("home")}
           onNavigate={(next) => {
             setPage(next);
@@ -533,6 +546,13 @@ export const App = () => {
           setLimit={setLimit}
           busy={busy}
           protectTests={protect}
+          sheet={sheet ?? answerSheet(view, assessment, protect)}
+          dueIds={dueIds}
+          onPracticeDue={() =>
+            startReview((dueIds ?? []).slice(0, DUE_SET_SIZE), "due")
+          }
+          examDate={examDate}
+          onExamDate={(date) => setExamDate(assessment, date)}
           onStart={(ids, size) => void start(ids, size)}
           sessionActions={{
             onOpen: openSession,
@@ -562,15 +582,17 @@ export const App = () => {
         <Review
           data={view}
           protectTests={protect}
-          onStart={(ids, source) =>
-            void start(ids, 0, reviewFilters(source, protect))
-          }
+          dueIds={dueIds}
+          onStart={startReview}
           onOpen={openSession}
         />
       ) : (
         <SettingsPage
           appearance={appearance}
+          onOpenAppearance={() => setLookOpen(true)}
           preferences={{
+            dueAgain,
+            onDueAgain: setDueAgain,
             timerDefault,
             onTimerDefault: setTimerDefault,
             showCorrectExplanations,
@@ -602,6 +624,11 @@ export const App = () => {
         />
       )}
       {page === "data" && <AppFooter />}
+      <AppearanceDrawer
+        open={lookOpen}
+        onClose={() => setLookOpen(false)}
+        appearance={appearance}
+      />
       <AddPdfsDialog
         open={addOpen}
         onClose={() => setAddOpen(false)}

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { usePersistedBoolean } from "@/src/helpers/usePersistedBoolean";
+import { usePhoneReading } from "./usePhoneReading";
 import type { DocumentPanel, Question } from "../core/model";
 import { readAsset } from "../storage/database";
 import { useT } from "./i18n";
@@ -69,11 +71,31 @@ export type DocumentPanelsProps = {
 
 export const DocumentPanels = ({ question, kind }: DocumentPanelsProps) => {
   const t = useT();
+  const phone = usePhoneReading();
+  const [fit, setFit] = usePersistedBoolean("sat-phone-fit", false);
+  // On an upright phone the page is shown large enough to read and slides
+  // sideways; Fit shows all of it at once, small.
+  const slides = phone && !fit;
   return (
     <>
       {kind === "question" && <RotateHint />}
+      {phone && (
+        <p className="phone-reading small">
+          <span className="muted">
+            {slides
+              ? t("Slide sideways to read.")
+              : t("Showing the whole page.")}
+          </span>
+          <button className="text-button" onClick={() => setFit(!fit)}>
+            {slides ? t("Fit to screen") : t("Larger text")}
+          </button>
+        </p>
+      )}
       <div
-        className="pdf-document"
+        className={`pdf-document ${slides ? "slides" : ""}`}
+        // A region that scrolls must be reachable without a touch screen.
+        role={slides ? "region" : undefined}
+        tabIndex={slides ? 0 : undefined}
         aria-label={
           kind === "question"
             ? t("Original PDF question")

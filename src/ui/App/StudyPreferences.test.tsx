@@ -21,6 +21,8 @@ const setup = (
     onShowCorrectExplanations: vi.fn(),
     deleteRemovesAnswers: false,
     onDeleteRemovesAnswers: vi.fn(),
+    dueAgain: true,
+    onDueAgain: vi.fn(),
     offerProtection: true,
     protectedTests: true,
     onProtectedTests: vi.fn(),
@@ -39,12 +41,12 @@ const box = (name: string) =>
   screen.getByRole("checkbox", { name }) as HTMLInputElement;
 
 describe("StudyPreferences", () => {
-  it("has a heading and the four SAT preferences", () => {
+  it("has a heading and the five SAT preferences", () => {
     setup();
     expect(
       screen.getByRole("heading", { name: "Study preferences" }),
     ).toBeTruthy();
-    expect(screen.getAllByRole("checkbox")).toHaveLength(4);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(5);
   });
 
   it("shows each current value", () => {
@@ -70,12 +72,15 @@ describe("StudyPreferences", () => {
     expect(props.onShowCorrectExplanations).toHaveBeenCalledWith(true);
     await user.click(box("Deleting a session also removes its answers"));
     expect(props.onDeleteRemovesAnswers).toHaveBeenCalledWith(true);
+    await user.click(box("Bring questions back with Due again"));
+    expect(props.onDueAgain).toHaveBeenCalledWith(false);
     await user.click(box("Protect unused practice-test questions"));
     expect(props.onProtectedTests).toHaveBeenCalledWith(false);
     for (const handler of [
       props.onTimerDefault,
       props.onShowCorrectExplanations,
       props.onDeleteRemovesAnswers,
+      props.onDueAgain,
       props.onProtectedTests,
     ])
       expect(handler).toHaveBeenCalledOnce();
@@ -90,6 +95,7 @@ describe("StudyPreferences", () => {
     expect(
       screen.getByText(/a deleted session leaves your answers/),
     ).toBeTruthy();
+    expect(screen.getByText(/return in Review after 1 day/)).toBeTruthy();
     expect(
       screen.getByText(/Active questions are hidden by default/),
     ).toBeTruthy();
@@ -97,7 +103,7 @@ describe("StudyPreferences", () => {
 
   it("leaves out protection for a test without protected questions", () => {
     setup({ offerProtection: false }, "PAA");
-    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(4);
     expect(
       screen.queryByRole("checkbox", {
         name: "Protect unused practice-test questions",

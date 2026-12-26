@@ -514,7 +514,7 @@ test("the skill filter is hidden when there is only one skill to pick", async ({
 }) => {
   await seedBoth(page);
   await page.goto("/#/paa");
-  await page.getByText("Afinar la selección").click();
+  await page.getByText("Elige tu propio grupo").click();
   const skill = page.getByText("Destreza", { exact: true });
   await expect(skill).toBeVisible();
   // Lectura has a single skill in this bank: nothing to choose between.

@@ -29,6 +29,7 @@ test("compact domain and skill combinations persist in a deterministically resum
   page,
 }) => {
   await page.getByRole("group", { name: "Section" }).getByText("Math").click();
+  await page.getByText("Choose your own set", { exact: true }).click();
   await page.getByRole("button", { name: /^Domain:/ }).click();
   const domains = page.getByRole("group", { name: "Domain", exact: true });
   await domains.getByLabel("Algebra", { exact: true }).check();
@@ -37,7 +38,6 @@ test("compact domain and skill combinations persist in a deterministically resum
   await expect(
     page.getByRole("button", { name: "Domain: 2 selected" }),
   ).toBeFocused();
-  await page.getByText("Refine selection", { exact: true }).click();
   await page.getByRole("button", { name: /^Skill:/ }).click();
   const skills = page.getByRole("group", { name: "Skill", exact: true });
   await skills

@@ -99,7 +99,7 @@ test("practice-test protection persists and active overrides require a session c
   ).toBeVisible();
   await page.getByLabel("Protect unused practice-test questions").uncheck();
   await page.reload();
-  await page.getByText("Refine selection", { exact: true }).click();
+  await page.getByText("Choose your own set", { exact: true }).click();
   await expect(
     page.getByLabel("Protect practice-test questions", { exact: true }),
   ).not.toBeChecked();

@@ -14,6 +14,7 @@ import {
 
 export type SettingsPageProps = {
   appearance: AppearanceSettingsProps["appearance"];
+  onOpenAppearance?: () => void;
   preferences: StudyPreferencesProps;
   maintenance: MaintenanceSectionProps;
 };
@@ -21,6 +22,7 @@ export type SettingsPageProps = {
 /** Appearance, study preferences, and the data maintenance tools. */
 export const SettingsPage = ({
   appearance,
+  onOpenAppearance,
   preferences,
   maintenance,
 }: SettingsPageProps) => {
@@ -28,7 +30,10 @@ export const SettingsPage = ({
   return (
     <main className="page narrow settings-page">
       <h1>{t("Settings")}</h1>
-      <AppearanceSettings appearance={appearance} />
+      <AppearanceSettings
+        appearance={appearance}
+        onOpenDrawer={onOpenAppearance}
+      />
       <StudyPreferences {...preferences} />
       <MaintenanceSection {...maintenance} />
     </main>

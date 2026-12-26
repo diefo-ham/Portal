@@ -107,12 +107,45 @@ test.describe("a phone", () => {
     await expect(tip(page)).toHaveCount(0);
   });
 
+  test("held upright shows the question large, sliding inside its card; Fit is remembered", async ({
+    page,
+  }) => {
+    await openExampleQuestion(page);
+    const question = page.getByLabel("Original PDF question");
+    const image = question.locator("img").first();
+    await expect(image).toBeVisible();
+    expect((await image.boundingBox())!.width).toBeGreaterThan(700);
+    const overflows = () =>
+      page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+    expect(await overflows()).toBe(false);
+    // The four answers and Check share one row, in view.
+    const answer = (await page.getByRole("radio").first().boundingBox())!;
+    const check = (await page
+      .getByRole("button", { name: "Check answer" })
+      .boundingBox())!;
+    expect(Math.abs(answer.y - check.y)).toBeLessThan(12);
+
+    await page.getByRole("button", { name: "Fit to screen" }).click();
+    expect((await image.boundingBox())!.width).toBeLessThan(390);
+    await page.reload();
+    await page
+      .getByRole("button", { name: /^Resume practice/ })
+      .first()
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Larger text" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Larger text" }).click();
+    expect((await image.boundingBox())!.width).toBeGreaterThan(700);
+  });
+
   test("on its side has no tip, a larger question, and the answer row in view", async ({
     page,
   }) => {
     await openExampleQuestion(page);
     const image = page.getByLabel("Original PDF question").locator("img");
     await expect(image).toBeVisible();
+    await page.getByRole("button", { name: "Fit to screen" }).click();
     const upright = (await image.boundingBox())!.width;
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(tip(page)).toBeHidden();
@@ -155,7 +188,7 @@ test.describe("the side rail", () => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/");
     await loadSample(page);
-    expect(await width(page)).toBe(216);
+    expect(await width(page)).toBe(248);
     const openLeft = await pageLeft(page);
 
     // It shuts at once, even though the pointer is still over it.
@@ -166,7 +199,11 @@ test.describe("the side rail", () => {
     const current = (await page
       .getByRole("button", { name: "Test: SAT" })
       .boundingBox())!;
-    expect(current.x + current.width).toBeLessThanOrEqual(64);
+    const strip = (await header(page).boundingBox())!;
+    expect(current.x).toBeGreaterThanOrEqual(strip.x);
+    expect(current.x + current.width).toBeLessThanOrEqual(
+      strip.x + strip.width,
+    );
     for (const other of ["Switch to PAA", "Switch to TSI"])
       expect(
         (await page.getByRole("button", { name: other }).boundingBox())!.width,
@@ -178,7 +215,7 @@ test.describe("the side rail", () => {
 
     // Hovering opens it over the page: the page itself does not move.
     await header(page).hover();
-    await expect.poll(() => width(page)).toBe(216);
+    await expect.poll(() => width(page)).toBe(248);
     expect(await pageLeft(page)).toBe(shutLeft);
     await page.getByRole("button", { name: "Review", exact: true }).click();
     await expect(
@@ -190,7 +227,7 @@ test.describe("the side rail", () => {
     // The keyboard opens it too.
     await page.getByRole("button", { name: "Review", exact: true }).focus();
     await page.keyboard.press("Tab");
-    await expect.poll(() => width(page)).toBe(216);
+    await expect.poll(() => width(page)).toBe(248);
     await page.mouse.click(900, 400);
 
     await page.reload();
@@ -204,7 +241,7 @@ test.describe("the side rail", () => {
     await header(page).hover();
     await page.getByRole("button", { name: "Keep sidebar open" }).click();
     await page.mouse.move(900, 400);
-    await expect.poll(() => width(page)).toBe(216);
+    await expect.poll(() => width(page)).toBe(248);
     // Back on the page it started from, the page sits where it did.
     await page.getByRole("button", { name: "Practice", exact: true }).click();
     await expect.poll(() => pageLeft(page)).toBe(openLeft);

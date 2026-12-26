@@ -1,37 +1,26 @@
-import { useEffect, useState } from "react";
-import {
-  applyAppearance,
-  readOriginalPdf,
-  readTheme,
-  saveAppearance,
-  type Theme,
-} from "./appearance";
+import type { Theme } from "./appearance";
 import { useT } from "./i18n";
 import { Select, type SelectOption } from "./Select";
-
-export function useAppearance() {
-  const [theme, setTheme] = useState<Theme>(readTheme);
-  const [originalPdf, setOriginalPdf] = useState(readOriginalPdf);
-  useEffect(() => {
-    saveAppearance(theme, originalPdf);
-    const system = matchMedia("(prefers-color-scheme: dark)");
-    const update = () => applyAppearance(theme, originalPdf);
-    system.addEventListener("change", update);
-    return () => system.removeEventListener("change", update);
-  }, [theme, originalPdf]);
-  return { theme, setTheme, originalPdf, setOriginalPdf };
-}
+import type { Appearance } from "./useAppearance";
 
 export type AppearanceSettingsProps = {
-  appearance: ReturnType<typeof useAppearance>;
+  appearance: Pick<
+    Appearance,
+    "theme" | "setTheme" | "originalPdf" | "setOriginalPdf"
+  >;
+  /** Opens the drawer with colour, text size, corners and headings. */
+  onOpenDrawer?: () => void;
 };
 
-export const AppearanceSettings = ({ appearance }: AppearanceSettingsProps) => {
+export const AppearanceSettings = ({
+  appearance,
+  onOpenDrawer,
+}: AppearanceSettingsProps) => {
   const t = useT();
   const themes: SelectOption<Theme>[] = [
     { value: "auto", label: t("Auto · follow system") },
-    { value: "light", label: t("Light · paper & matcha") },
-    { value: "dark", label: t("Dark · earth & parchment") },
+    { value: "light", label: t("Light") },
+    { value: "dark", label: t("Dark") },
   ];
   return (
     <section
@@ -39,15 +28,22 @@ export const AppearanceSettings = ({ appearance }: AppearanceSettingsProps) => {
       aria-labelledby="appearance-heading"
     >
       <h2 id="appearance-heading">{t("Appearance")}</h2>
-      <label className="theme-control">
-        {t("Theme")}
-        <Select
-          aria-label={t("Theme")}
-          value={appearance.theme}
-          options={themes}
-          onChange={appearance.setTheme}
-        />
-      </label>
+      <div className="appearance-row">
+        <label className="theme-control">
+          {t("Theme")}
+          <Select
+            aria-label={t("Theme")}
+            value={appearance.theme}
+            options={themes}
+            onChange={appearance.setTheme}
+          />
+        </label>
+        {onOpenDrawer && (
+          <button className="ghost" onClick={onOpenDrawer}>
+            {t("Color, text size and more")}
+          </button>
+        )}
+      </div>
       <label className="pdf-preference">
         <input
           type="checkbox"

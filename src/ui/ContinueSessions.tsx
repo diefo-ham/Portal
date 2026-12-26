@@ -16,8 +16,14 @@ export const ContinueSessions = ({ data, actions }: ContinueSessionsProps) => {
     )
     .toReversed();
   if (!sessions.length) return null;
-  const rows = sessions.map((session) => (
-    <SessionRow key={session.id} data={data} session={session} {...actions} />
+  const rows = sessions.map((session, index) => (
+    <SessionRow
+      key={session.id}
+      data={data}
+      session={session}
+      prominent={index === 0}
+      {...actions}
+    />
   ));
   return (
     <section
